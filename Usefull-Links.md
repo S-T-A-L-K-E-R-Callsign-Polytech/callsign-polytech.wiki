@@ -1,0 +1,1 @@
+1. [How to add/edit weapons](https://sdk.stalker-game.com/en/index.php?title=Call_of_Pripyat_Weapon_Creation);
