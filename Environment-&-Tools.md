@@ -1,6 +1,4 @@
-# Environment & Tools
-
-**Last verified:** 22.09.2026 | **Game version:** S.T.A.L.K.E.R.: Call of Pripyat (Steam, patch 1.6.02) | **OS tested:** Debian (Linux) | **Author:** @saveniukk
+**Last verified:** 22.09.2026 | **Game version:** S.T.A.L.K.E.R.: Call of Pripyat (Steam, patch 1.6.02) | **OS tested:** Debian (Linux) | **Author:** @saveniukk <br>
 **Status:** Active — base modding environment fully configured and tested.
 
 ## TL;DR
