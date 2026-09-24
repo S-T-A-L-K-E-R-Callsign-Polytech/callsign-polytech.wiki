@@ -1,6 +1,6 @@
 # Visual Files (Textures, UI, Inscriptions)
 
-**Last verified:** 23.09.2026 | **Game version:** S.T.A.L.K.E.R.: Call of Pripyat (Steam, patch 1.6.02) | **OS tested:** Debian (Linux)
+**Last verified:** 23.09.2026 | **Game version:** S.T.A.L.K.E.R.: Call of Pripyat (Steam, patch 1.6.02) | **OS tested:** Debian (Linux)<br>
 **Status:** Active — core workflow verified end-to-end
 
 ## TL;DR
@@ -12,7 +12,7 @@ Game textures use the standard **DDS** format (DXT-compressed), not a proprietar
 - Every `.dds` file has a matching `.thm` sidecar file with SDK/engine metadata (compression format, mip count, usage flags). It's auto-generated and not meant to be hand-edited.
 - **Most UI text is NOT baked into textures.** Labels, menu text, item names etc. are rendered from string tables (`configs/text/*.xml`) using a font — see the upcoming "Text & Localization" page. Only look at textures when the content is genuinely a graphic (icons, logos, in-world signage).
 
-### Texture atlases
+### Texture atlases (XML-based)
 
 Some UI graphics (faction logos, item icons) are packed as **atlases**: one large `.dds` image, with a matching XML file in `configs/ui/textures_descr/` that maps a logical `id` to a pixel rectangle inside it.
 
@@ -23,6 +23,22 @@ Example — `ui_logos.dds` (1024×1024) described by `configs/ui/textures_descr/
 ```
 To edit one logo, find its `id` in the matching XML, locate that rectangle in the PNG, edit only that region, and re-export the whole atlas (the file itself is not split — only the pixel data inside it is addressed by rectangle).
 
+### Item/weapon icons (grid-based atlas)
+
+Some UI atlases (e.g. `gamedata\textures\ui\ui_icon_equipment.dds`) don't use pixel coordinates like `ui_logos.dds` — they use a **grid** instead, and the grid position is defined in the item's own `.ltx` file, not in a `textures_descr` XML.
+
+Every weapon/item `.ltx` has an inventory placement block, e.g. for the `[booster]` item in `configs/misc/items.ltx`:
+```ini
+inv_grid_width  = 1
+inv_grid_height = 1
+inv_grid_x      = 3
+inv_grid_y      = 18
+```
+
+- `inv_grid_x` / `inv_grid_y` — position on the grid, counted in **grid cells** (not pixels), starting from 0 at the top-left. The count is of empty cells *before* the item, not including the item itself.
+- `inv_grid_width` / `inv_grid_height` — how many cells the icon occupies horizontally/vertically.
+- **Grid cell size is 50×50px.** To convert to pixel coordinates: `pixel_x = inv_grid_x × 50`, `pixel_y = inv_grid_y × 50`. Example above → pixel region `x=150, y=900, 50×50`.
+
 ### Standalone textures (no atlas)
 
 Many textures — in-world signage, most object/environment textures — are standalone files, not part of an XML atlas. Check with:
@@ -31,7 +47,7 @@ grep -rl "<filename, no extension>" ~/stalker_unpacked/configs
 ```
 If this returns nothing from `textures_descr/`, the file has no atlas mapping — the whole image is the texture, no rectangle math needed.
 
-## Verified example: editing an in-world sign
+## Verified example: editing an in-world sign (standalone)
 
 `resources/textures/sign/sign_stop.dds` — a standalone "STOP" sign texture (256×128, DXT1, no atlas).
 
@@ -81,12 +97,40 @@ cd "/path/to/Stalker Call of Pripyat"
 
 **Verified:** the edited sign texture shows correctly in-game at its in-world location.
 
+## Verified example: recoloring an item icon (grid atlas)
+
+`resources/textures/ui/ui_icon_equipment.dds` — atlas, 1024×2048, DXT5.
+
+1. Convert DDS → PNG:
+```bash
+   convert ~/stalker_unpacked/resources/textures/ui/ui_icon_equipment.dds ~/stalker_edit/ui_icon_equipment.png
+```
+2. Open in GIMP, enable a 50×50px grid (`Image → Configure Grid`, then `View → Show Grid`) to line up with the game's convention.
+3. Locate the target item's cell using its `inv_grid_x`/`inv_grid_y` from step above (use `Windows → Dockable Dialogs → Pointer` for exact cursor coordinates while hovering).
+4. Edit the icon, export as a **new** file (e.g. `ui_icon_equipment_edited.png`).
+5. Convert back to DDS, matching the original format **and disabling MIP maps**:
+```bash
+   convert ~/stalker_edit/ui_icon_equipment_edited.png -define dds:compression=dxt5 -define dds:mipmaps=0 ~/stalker_edit/ui_icon_equipment_edited.dds
+```
+6. Check the result matches the original's dimensions/format before copying:
+```bash
+   identify ~/stalker_edit/ui_icon_equipment_edited.dds
+   # should still be 1024x2048, DXT5
+```
+7. Drop into `gamedata`, original filename:
+```bash
+   cp ~/stalker_edit/ui_icon_equipment_edited.dds ".../gamedata/textures/ui/ui_icon_equipment.dds"
+```
+
+**Verified:** the recolored icon (tested on the bandage/`booster` item) shows correctly in the in-game inventory.
+
 ## Pitfalls
 
 - The `.thm` file next to each `.dds` is metadata, not something to edit by hand — `cat`-ing it shows binary garbage, that's expected.
 - Compression format must match the original when converting back (`identify -verbose | grep compression` tells you which). Wrong format can break loading or corrupt colors/transparency.
 - A logical texture `id` in an atlas XML doesn't mean a separate file — it's a pixel rectangle inside one shared image.
 - Always keep the working PNG under a different name than the game's `.dds` name, and only rename to the original name at the final copy step into `gamedata` — avoids confusion about which file is the edited one.
+- **Note on grid atlases:** Weapons that can have attachments (e.g. a silencer) may visually use more grid space than their base icon shows — leave an empty cell to their right rather than placing another icon flush against them (per SDK guide, not independently verified here).
 
 ## Texture categories (folders under `resources/textures/`)
 
