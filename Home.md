@@ -16,11 +16,11 @@ Building OpenXRay, unpacking game archives, directory layout, and the `gamedata/
 ### [NPC & Quests Cretion](https://github.com/S-T-A-L-K-E-R-Callsign-Polytech/callsign-polytech/wiki/NPC-&-Quests-Creation)
 Full pipeline for creating custom NPCs and quests: NPC registration, logic files, Lua spawning, dialog structure (`start_dialog` vs `actor_dialog`), `task_manager` quests (single- and two-stage), map markers, quest fail conditions, and all the pitfalls we hit along the way.
 
-### [Communication Text (Dialogs & Strings)](Communication-Text-(Dialogs-&-Strings).md)
+### [Communication Text (Dialogs & Strings)](https://github.com/S-T-A-L-K-E-R-Callsign-Polytech/callsign-polytech/wiki/Communication-Text-(Dialogs-&-Strings))
 How CoP's three-layer text system works: `character_desc` → `dialogs` → `string_table`. Phrase branching, conditions, dialog XML structure, and string table files.
 
-### [Visual Files (Textures, UI, Inscriptions)](Visual-Files-(Textures,-UI,-Inscriptions).md)
+### [Visual Files (Textures, UI, Inscriptions)](https://github.com/S-T-A-L-K-E-R-Callsign-Polytech/callsign-polytech/wiki/Visual-Files-(Textures,-UI,-Inscriptions))
 Working with DDS textures, UI atlases, and in-world inscriptions.
 
-### [Useful Links](Usefull-Links.md)
+### [Useful Links](https://github.com/S-T-A-L-K-E-R-Callsign-Polytech/callsign-polytech/wiki/Usefull-Links)
 External references.
