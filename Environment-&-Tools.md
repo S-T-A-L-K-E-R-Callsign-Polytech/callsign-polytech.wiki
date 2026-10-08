@@ -1,52 +1,54 @@
-**Last verified:** 22.09.2026 | **Game version:** S.T.A.L.K.E.R.: Call of Pripyat (Steam, patch 1.6.02) | **OS tested:** Debian (Linux)<br>
-**Status:** Active — base modding environment fully configured and tested.
+## 1. Building the engine
 
-## TL;DR
-To mod the game you need: a built engine (OpenXRay), unpacked game archives (`.db`), and a text editor. On Linux, the ready-made GUI unpacker doesn't work out of the box — see the workaround below.
+For now default engine is used, but there are plans to fork it and extend functionality.
 
-## 1. Building the engine (OpenXRay)
+This is developer detup, user installation will be covered in the end of lifecycle.
 
-Engine source: [github.com/OpenXRay/xray-16](https://github.com/OpenXRay/xray-16)<br>
-Official build guide: [OpenXRay Wiki — How to build and setup](https://github.com/OpenXRay/xray-16/wiki/#development)
-
-Officially supported compilers are GCC8–10; the system also needs OpenGL 4.1 support. Building with GCC 12 (Debian's default) worked without issues in this test.
-
-### Steps (Debian/Ubuntu)
-
+Install dependencies
 ```bash
-# Dependencies
-sudo apt install git cmake make libglew-dev libopenal-dev libcrypto++-dev \
-  libogg-dev libtheora-dev libvorbis-dev libsdl2-dev liblzo2-dev \
-  libjpeg-dev libncurses5-dev gcc g++ dpkg-dev libmimalloc-dev mold
+apt install git cmake make libopenal-dev libogg-dev libtheora-dev libvorbis-dev libsdl2-dev liblzo2-dev libjpeg-dev gcc g++ dpkg-dev libmimalloc-dev
+```
 
-# Clone
+Clone the repository
+```bash
 git clone git@github.com:OpenXRay/xray-16.git --depth 1 --shallow-submodules --recurse-submodules -j8
+```
 
-# Configure and build
+Build the engine
+```bash
 cd xray-16
-cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Debug -DXRAY_LINKER=mold -DBUILD_SHARED_LIBS=ON -DCMAKE_C_FLAGS="-march=native" -DCMAKE_CXX_FLAGS="-march=native" # remove extra flags if is not going to develop
+cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Debug -DXRAY_LINKER=mold -DBUILD_SHARED_LIBS=ON -DCMAKE_C_FLAGS="-march=native" -DCMAKE_CXX_FLAGS="-march=native"
 cmake --build build -j12
 ```
 
-### Where the binary ends up
-
-The main executable is not directly in `bin/`, but nested under:
+Setup game folder. You have to install official game from steam, files location depends on your system. Let `STEAM_DIR` - game location downloaded from steam, `STALKER_DIR` - where game will be placed.
 ```bash
-bin/x86_64/ReleaseMasterGold/xr_3da
+mkdir -p "$STALKER_DIR"
+ln -s "$STEAM_DIR/levels" "$STALKER_DIR"
+ln -s "$STEAM_DIR/localization" "$STALKER_DIR"
+ln -s "$STEAM_DIR/mp" "$STALKER_DIR"
+ln -s "$STEAM_DIR/patches" "$STALKER_DIR"
+ln -s "$STEAM_DIR/resources" "$STALKER_DIR"
 ```
 
-## 2. Running the built engine
-
-**No need to copy anything into the game's own `bin` folder.** The engine resolves `fsgame.ltx` and all game resources relative to the *current working directory*, not relative to its own location. Just `cd` into the game root and run the binary by its full path:
-
+Then copy `fsgame.ltx` from xray engine directory and `gamedata` directory (`XRAY` is a folder with xray engine)
 ```bash
-cd "/<path to the game>/Stalker Call of Pripyat"
-/<path to engine>/xray-16/bin/x86_64/ReleaseMasterGold/xr_3da -cop
+cp "$XRAY/res/fsgame.ltx" "$STALKER_DIR"
+cp -r "$XRAY/res/gamedata" "$STALKER_DIR"
 ```
 
-`-cop` tells the engine to run Call of Pripyat. Full list of launch flags: [Engine's command line keys](https://github.com/OpenXRay/xray-16/wiki/%5BEN%5D-Engine's-command-line-keys).
+For me game directory looks like
+```bash
+-rw-rw-r-- 1 serhii serhii 2155 Oct  8 17:10 fsgame.ltx
+drwxrwxr-x 5 serhii serhii 4096 Oct  8 17:11 gamedata
+lrwxrwxrwx 1 serhii serhii   97 Oct  8 16:47 levels -> '/home/serhii/snap/steam/common/.local/share/Steam/steamapps/common/Stalker Call of Pripyat/levels'
+lrwxrwxrwx 1 serhii serhii  103 Oct  8 16:47 localization -> '/home/serhii/snap/steam/common/.local/share/Steam/steamapps/common/Stalker Call of Pripyat/localization'
+lrwxrwxrwx 1 serhii serhii   93 Oct  8 16:47 mp -> '/home/serhii/snap/steam/common/.local/share/Steam/steamapps/common/Stalker Call of Pripyat/mp'
+lrwxrwxrwx 1 serhii serhii   98 Oct  8 16:47 patches -> '/home/serhii/snap/steam/common/.local/share/Steam/steamapps/common/Stalker Call of Pripyat/patches'
+lrwxrwxrwx 1 serhii serhii  100 Oct  8 16:47 resources -> '/home/serhii/snap/steam/common/.local/share/Steam/steamapps/common/Stalker Call of Pripyat/resources'
+```
 
-**Verified:** the game launches and runs using this method.
+To run the game, inside `STALKER_DIR` execute `$XRAY/bin/x86_64/Debug/xr_3da`.
 
 ## 3. Game file layout
 
