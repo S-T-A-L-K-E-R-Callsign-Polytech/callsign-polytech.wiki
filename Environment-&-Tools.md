@@ -19,18 +19,13 @@ sudo apt install git cmake make libglew-dev libopenal-dev libcrypto++-dev \
   libogg-dev libtheora-dev libvorbis-dev libsdl2-dev liblzo2-dev \
   libjpeg-dev libncurses5-dev gcc g++ dpkg-dev libmimalloc-dev
 
-# Clone (note --recurse-submodules, easy to forget)
-git clone https://github.com/OpenXRay/xray-16.git --recurse-submodules
+# Clone
+git clone git@github.com:OpenXRay/xray-16.git --depth 1 --shallow-submodules --recurse-submodules -j8
 
 # Configure and build
-cd xray-16 && mkdir bin && cd bin
-cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_BINDIR=/usr/games
-make
-```
-
-The build can take a while. On success you'll see something like:
-```bash
-[100%] Built target xr_3da
+cd xray-16
+cmake -Bbuild -S. -DCMAKE_BUILD_TYPE=Debug -DXRAY_LINKER=mold -DBUILD_SHARED_LIBS=ON // remove extra flags if is not going to develop
+cmake --build build -j12
 ```
 
 ### Where the binary ends up
@@ -39,7 +34,6 @@ The main executable is not directly in `bin/`, but nested under:
 ```bash
 bin/x86_64/ReleaseMasterGold/xr_3da
 ```
-(the exact subfolder name depends on the build configuration)
 
 ## 2. Running the built engine
 
