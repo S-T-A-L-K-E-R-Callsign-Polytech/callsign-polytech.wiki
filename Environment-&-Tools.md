@@ -17,14 +17,14 @@ Officially supported compilers are GCC8–10; the system also needs OpenGL 4.1 s
 # Dependencies
 sudo apt install git cmake make libglew-dev libopenal-dev libcrypto++-dev \
   libogg-dev libtheora-dev libvorbis-dev libsdl2-dev liblzo2-dev \
-  libjpeg-dev libncurses5-dev gcc g++ dpkg-dev libmimalloc-dev
+  libjpeg-dev libncurses5-dev gcc g++ dpkg-dev libmimalloc-dev mold
 
 # Clone
 git clone git@github.com:OpenXRay/xray-16.git --depth 1 --shallow-submodules --recurse-submodules -j8
 
 # Configure and build
 cd xray-16
-cmake -Bbuild -S. -DCMAKE_BUILD_TYPE=Debug -DXRAY_LINKER=mold -DBUILD_SHARED_LIBS=ON // remove extra flags if is not going to develop
+cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Debug -DXRAY_LINKER=mold -DBUILD_SHARED_LIBS=ON -DCMAKE_C_FLAGS="-march=native" -DCMAKE_CXX_FLAGS="-march=native" # remove extra flags if is not going to develop
 cmake --build build -j12
 ```
 
